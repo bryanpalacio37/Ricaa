@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Happy New Year, My Love Ones</title>
+<meta name="claude:search" content="An interactive New Year 2027 greeting card. Tap the star lantern to light up fireworks, then read a love letter and open little notes. Night sky with gold and rose colors.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--sky:#1b1140;--deep:#2d1656;--gold:#ffcf5c;--rose:#ff7a9c;--paper:#fff6e6;--ink:#3b1d45;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html{background:var(--sky);scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:linear-gradient(var(--sky),var(--deep));color:var(--paper);font:18px/1.6 Fraunces,Georgia,serif;text-align:center;min-height:100vh}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+main{max-width:640px;margin:auto;padding:32px 20px 60px}
+h1{font-size:clamp(2.2rem,9vw,3.8rem);line-height:1.1;margin:0 0 8px}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+#star{background:none;border:0;margin:24px auto;display:block;width:min(240px,70vw);animation:sway 3s ease-in-out infinite;transform-origin:top}
+#star svg{width:100%;filter:drop-shadow(0 0 8px #ffcf5c66);transition:filter .8s}
+.lit #star svg{filter:drop-shadow(0 0 30px var(--gold))}
+@keyframes sway{50%{transform:rotate(4deg)}0%,100%{transform:rotate(-4deg)}}
+#gift{display:none}
+.lit #gift{display:block}
+.letter{background:var(--paper);color:var(--ink);padding:28px 22px;border-radius:6px;transform:rotate(-1deg);text-align:left;margin:20px 0 40px}
+.letter p{margin:0 0 14px}
+.sign{font:600 2rem Caveat,cursive;color:#c22f5c;text-align:right}
+.notes{display:grid;gap:12px}
+.notes button{background:#ffffff14;color:var(--paper);border:2px dashed var(--rose);border-radius:14px;padding:18px}
+.notes button.open{background:var(--rose);color:var(--ink);border-style:solid}
+#hug{margin-top:36px;background:var(--gold);color:var(--ink);border:0;border-radius:40px;padding:16px 30px;font-weight:700}
+@media(prefers-reduced-motion:reduce){#star{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<main>
+<h1>Happy New Year, my love</h1>
+<p id="count" style="color:#ffcf5c;font-weight:700;font-variant-numeric:tabular-nums"></p>
+<p id="hint">I made something for you. Tap the star to light it.</p>
+<button id="star" aria-label="Light the star">
+<svg viewBox="0 0 200 250"><path d="M100 8 124 72 192 76 139 119 157 185 100 148 43 185 61 119 8 76 76 72Z" fill="#ffcf5c" stroke="#fff6e6" stroke-width="4"/><circle cx="100" cy="108" r="34" fill="#ff7a9c"/><path d="M100 128C60 103 82 77 100 97c18-20 40 6 0 31Z" fill="#fff6e6"/><path d="M43 185l-12 55M57 176l-4 62M157 185l12 55M143 176l4 62" stroke="#ff7a9c" stroke-width="5" stroke-linecap="round"/></svg>
+</button>
+<section id="gift" aria-live="polite">
+<div class="letter">
+<p>To the one I love,</p>
+<p>Before the year ends, I want you to know something I don’t say often enough: my life is better because you are in it.</p>
+<p>Thank you for your patience, your laughter, and all the small things you do that you think nobody notices. I notice.</p>
+<p>If I wasn’t always at my best this year, I’m sorry. You were still the best part of it.</p>
+<p>In 2027, I wish you good health, a light heart, and many reasons to smile. Whatever comes, I’m on your side.</p>
+<div class="sign">I love you, always</div>
+</div>
+<h2>Open these, one by one</h2>
+<div class="notes">
+<button data-m="I’m grateful for you, even on the ordinary days. Especially on those.">Something I’m thankful for</button>
+<button data-m="More meals together, more silly stories, more hugs that last a little longer.">My wish for us</button>
+<button data-m="I will make time for you, listen better, and tell you “I love you” more often.">My promise for 2027</button>
+</div>
+<button id="hug">Send me a hug</button>
+<button id="finale" style="margin-top:12px;background:#ff7a9c;color:#3b1d45;border:0;border-radius:40px;padding:16px 30px;font-weight:700">Start the grand finale</button>
+<p>Tap anywhere to launch your own firework.</p>
+<p id="hugs"></p>
+</section>
+</main>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+let p=[],running=false,n=0;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function size(){c.width=innerWidth;c.height=innerHeight}
+addEventListener('resize',size);size();
+function burst(X,Y,heart){
+ if(calm)return;
+ const col=['#ffcf5c','#ff7a9c','#fff6e6','#8ee3ff'][Math.random()*4|0];
+ for(let i=0;i<90;i++){const t=i/90*6.283;
+  let vx=Math.cos(t)*(1+Math.random()*3),vy=Math.sin(t)*(1+Math.random()*3);
+  if(heart){vx=16*Math.sin(t)**3/5;vy=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))/5}
+  p.push({x:X,y:Y,vx,vy,l:80,col})}
+ if(!running){running=true;tick()}
+}
+function tick(){
+ x.globalCompositeOperation='destination-out';x.globalAlpha=1;x.fillStyle='rgba(0,0,0,.25)';x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='source-over';
+ p=p.filter(q=>{if(q.l-->0)return true;if(q.top!==undefined)setTimeout(()=>burst(q.x,q.y,q.heart));return false});
+ for(const q of p){q.x+=q.vx;q.y+=q.vy;if(q.top===undefined){q.vy+=.025;q.vx*=.98}x.globalAlpha=Math.min(1,q.l/60);x.fillStyle=q.col;x.beginPath();x.arc(q.x,q.y,2.5,0,7);x.fill()}
+ if(p.length)requestAnimationFrame(tick);else{running=false;x.clearRect(0,0,c.width,c.height)}
+}
+function launch(X,Y,heart){
+ if(calm)return;
+ p.push({x:X,y:c.height,vx:0,vy:(Y-c.height)/45,l:45,col:'#fff6e6',top:Y,heart});
+ if(!running){running=true;tick()}
+}
+function show(k){for(let i=0;i<k;i++)setTimeout(()=>launch(Math.random()*c.width,60+Math.random()*c.height*.45,i%3==0),i*300)}
+addEventListener('click',e=>{if(!e.target.closest('button'))launch(e.clientX,e.clientY,Math.random()<.3)});
+document.getElementById('finale').onclick=()=>show(30);
+let cheered=false;
+function count(){
+ const s=Math.ceil((new Date(2027,0,1)-Date.now())/1000),el=document.getElementById('count');
+ if(s>0){el.textContent=Math.floor(s/3600)+'h '+Math.floor(s/60)%60+'m '+s%60+'s until 2027';setTimeout(count,1000)}
+ else{el.textContent='It’s 2027! Happy New Year! 🎉';if(!cheered){cheered=true;show(30)}}
+}
+count();
+setInterval(()=>{if(document.body.classList.contains('lit')&&!document.hidden)show(1)},1600);
+document.getElementById('star').onclick=()=>{
+ document.body.classList.add('lit');
+ document.getElementById('hint').textContent='Now scroll down. This is for you.';
+ show(12);
+};
+document.querySelectorAll('.notes button').forEach(b=>b.onclick=()=>{b.textContent=b.dataset.m;b.classList.add('open');burst(innerWidth/2,innerHeight/3,true)});
+document.getElementById('hug').onclick=()=>{n++;document.getElementById('hugs').textContent='🤗 Hugging you back, tight. Hugs so far: '+n;show(3)};
+</script>
+</body>
+</html>
